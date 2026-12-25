@@ -325,6 +325,22 @@ export function drawPlayer(ctx, player, time) {
   const { x, y } = player;
   shadow(ctx, x, y + 9, 9, 3.5);
   const step = Math.sin(player.anim * Math.PI * 2);
+  if (player.boating) {
+    // Seated at the oars: a low body and a head, no legs swinging.
+    ctx.fillStyle = '#6fb0b6';
+    ctx.beginPath();
+    ctx.ellipse(x, y - 3, 5, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f0d3b0';
+    ctx.beginPath();
+    ctx.arc(x, y - 10, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#3a342c';
+    ctx.beginPath();
+    ctx.arc(x, y - 12, 4.3, Math.PI * 0.9, Math.PI * 2.1);
+    ctx.fill();
+    return;
+  }
   if (player.mounted) {
     // Wheels.
     ctx.strokeStyle = '#2e2a24';
@@ -495,4 +511,58 @@ export function drawGull(ctx, x, y, phase, time) {
   ctx.quadraticCurveTo(x - 4, y - 3 - flap * 2, x, y);
   ctx.quadraticCurveTo(x + 4, y - 3 - flap * 2, x + 9, y + flap * 4);
   ctx.stroke();
+}
+
+/** The harbor rowboat: a small hull, a bench and two oars, rocking gently on the water. */
+export function drawSkiff(ctx, skiff, time) {
+  const rock = Math.sin(time * 1.1 + skiff.x * 0.02) * 1.6;
+  ctx.save();
+  ctx.translate(skiff.x, skiff.y + rock);
+  ctx.rotate(skiff.angle || 0);
+  // Water it sits in: a soft dark press and two fading ripple rings.
+  ctx.fillStyle = 'rgba(15, 40, 50, 0.35)';
+  ctx.beginPath();
+  ctx.ellipse(0, 3, 17, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(232, 240, 236, 0.22)';
+  ctx.lineWidth = 1.2;
+  for (const [rx, a] of [[24, 0.2], [31, 0.12]]) {
+    ctx.globalAlpha = a + Math.sin(time * 1.4 + rx) * 0.04;
+    ctx.beginPath();
+    ctx.ellipse(0, 2, rx, rx * 0.32, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  // Hull, pointed at both ends.
+  ctx.beginPath();
+  ctx.moveTo(-17, 0);
+  ctx.quadraticCurveTo(-6, -8, 8, -7);
+  ctx.quadraticCurveTo(16, -5, 18, 0);
+  ctx.quadraticCurveTo(16, 5, 8, 7);
+  ctx.quadraticCurveTo(-6, 8, -17, 0);
+  ctx.fillStyle = '#8f6039';
+  ctx.fill();
+  ctx.strokeStyle = '#2e2114';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  // A pale rim so the hull reads against dark water.
+  ctx.strokeStyle = 'rgba(240, 226, 200, 0.55)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(-14, -1.5);
+  ctx.quadraticCurveTo(-4, -6.5, 8, -5.5);
+  ctx.stroke();
+  // Bench.
+  ctx.fillStyle = '#b08a54';
+  ctx.fillRect(-3, -6, 4, 12);
+  // Oars over the water.
+  ctx.strokeStyle = '#5d452c';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(2, -4);
+  ctx.lineTo(-8, -12);
+  ctx.moveTo(2, 4);
+  ctx.lineTo(-8, 12);
+  ctx.stroke();
+  ctx.restore();
 }

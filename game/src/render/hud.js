@@ -65,7 +65,7 @@ function drawDayDial(ctx, clock, x, y) {
 
 /** The play HUD. `state`: { errand, clock, toasts, nearest, player }. */
 export function drawHud(ctx, state) {
-  const { errand, clock, toasts, nearest } = state;
+  const { errand, clock, toasts, nearest, player } = state;
 
   // Objective card, top left.
   panel(ctx, 20, 20, 330, 92);
@@ -95,7 +95,9 @@ export function drawHud(ctx, state) {
   drawDayDial(ctx, clock, VIEW.width - 69, 78);
 
   // Control hint, bottom left: the strip is sized to the words it holds.
-  const hint = 'WASD / arrows ride  ·  E interact  ·  Shift sprint  ·  M map  ·  P pause';
+  const hint = player && player.boating
+    ? 'WASD / arrows row  ·  E step ashore  ·  M map  ·  P pause'
+    : 'WASD / arrows ride  ·  E interact  ·  Shift sprint  ·  M map  ·  P pause';
   ctx.font = `13px ${FONT_UI}`;
   const hintWidth = ctx.measureText(hint).width + 28;
   ctx.fillStyle = 'rgba(20, 16, 12, 0.6)';
@@ -117,7 +119,11 @@ export function drawHud(ctx, state) {
             : 'E  light beacon'
           : nearest.type === 'cart'
             ? 'E  load oil'
-            : `E  talk to ${nearest.npc.name}`;
+            : nearest.type === 'boat'
+              ? player && player.boating
+                ? 'E  step ashore'
+                : 'E  take the oars'
+              : `E  talk to ${nearest.npc.name}`;
     ctx.font = `600 13px ${FONT_UI}`;
     const w = ctx.measureText(label).width + 22;
     ctx.fillStyle = 'rgba(20, 16, 12, 0.82)';

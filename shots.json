@@ -1,6 +1,6 @@
 [
   { "name": "1-cover.jpg", "query": "?shot=cover&seed=7" },
-  { "name": "2-ride.jpg", "query": "?shot=ride&seed=7" },
+  { "name": "2-row.jpg", "query": "?shot=row&seed=7" },
   { "name": "3-beacon.jpg", "query": "?shot=beacon&seed=7" },
   { "name": "4-map.jpg", "query": "?shot=map&seed=7" }
 ]

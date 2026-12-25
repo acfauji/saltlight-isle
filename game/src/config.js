@@ -15,6 +15,7 @@ export const PLAYER = {
   walkSpeed: 150,
   bikeSpeed: 340,
   bikeOffRoad: 190,
+  rowSpeed: 175,
   sprintFactor: 1.35,
   interactRange: 44,
 };

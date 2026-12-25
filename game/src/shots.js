@@ -1,7 +1,7 @@
-// The screenshot scenes behind ?shot=cover|ride|beacon|map|night. Each one stages the real game
+// The screenshot scenes behind ?shot=cover|ride|row|beacon|map|night. Each one stages the real game
 // state at a chosen spot and hour (the courier on the coast road, a beacon being lit at dusk, the
 // map open) so the frame is what play actually looks like, and the same seed gives the same frame.
-import { mountBike } from './entities/player.js';
+import { mountBike, mountBoat } from './entities/player.js';
 import { loadOil, lightBeacon } from './systems/quests.js';
 import { canStand } from './systems/collision.js';
 
@@ -103,6 +103,25 @@ export function stageShot(name, state) {
     loadOil(errand);
     lightBeacon(errand, world.beacons[0], clock);
     state.toasts = [{ text: 'The road forks at the plaza — the next beacon is marked on the minimap', age: 0.6 }];
+  } else if (name === 'row') {
+    // Rowing the harbor bay: the skiff on the water, the dock and the oil cart on the shore.
+    if (player.skiff) {
+      player.x = player.skiff.x;
+      player.y = player.skiff.y;
+      player.dirX = 1;
+      player.dirY = 0.2;
+      player.facing = 'right';
+      mountBoat(player);
+      state.camera.x = player.x - 40;
+      state.camera.y = player.y - 30;
+    } else {
+      placeNear(state, lm('harbor'), 80, 90);
+    }
+    clock.seconds = 330;
+    state.zoom = 1.35;
+    loadOil(errand);
+    lightBeacon(errand, world.beacons[0], clock);
+    state.toasts = [{ text: 'The oars carry you where the road cannot', age: 0.5 }];
   } else if (name === 'beacon') {
     const beacon = world.beacons[1];
     snapToOpen(state, beacon.tx, beacon.ty + 2);

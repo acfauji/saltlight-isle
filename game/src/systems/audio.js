@@ -84,6 +84,11 @@ export function createAudio() {
       tone(1568, { length: 0.5, gain: 0.07 });
       tone(2093, { at: 0.06, length: 0.4, gain: 0.045 });
     },
+    /** An oar dip: a soft watery knock. */
+    row() {
+      tone(180 + Math.random() * 60, { length: 0.14, type: 'triangle', gain: 0.035 });
+      tone(90 + Math.random() * 20, { at: 0.02, length: 0.2, gain: 0.02 });
+    },
     mount() {
       tone(520, { length: 0.08, type: 'triangle', gain: 0.08 });
     },

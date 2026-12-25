@@ -2,7 +2,7 @@
 // solid footprints of buildings, resolved one axis at a time so a rider slides along a wall
 // instead of sticking to it.
 import { TILE } from '../config.js';
-import { isWalkable } from '../world/worldgen.js';
+import { T, isWalkable } from '../world/worldgen.js';
 
 /** The terrain code under a world-pixel point (water outside the grid). */
 export function tileAt(world, x, y) {
@@ -23,10 +23,19 @@ export function canStand(world, x, y, radius) {
   return true;
 }
 
+/** True when a boat of `radius` at (x, y) floats: water under it, or a beach it may run up on. */
+export function canSail(world, x, y, radius) {
+  for (const [ox, oy] of [[0, 0], [-radius, 0], [radius, 0], [0, -radius], [0, radius]]) {
+    const code = tileAt(world, x + ox, y + oy);
+    if (code > T.SHALLOW && code !== T.SAND && code !== T.DOCK) return false;
+  }
+  return true;
+}
+
 /** Move a body by (dx, dy), sliding on each axis; returns the body's new position. */
-export function moveBody(world, body, dx, dy) {
-  if (dx !== 0 && canStand(world, body.x + dx, body.y, body.radius)) body.x += dx;
-  if (dy !== 0 && canStand(world, body.x, body.y + dy, body.radius)) body.y += dy;
+export function moveBody(world, body, dx, dy, passable = canStand) {
+  if (dx !== 0 && passable(world, body.x + dx, body.y, body.radius)) body.x += dx;
+  if (dy !== 0 && passable(world, body.x, body.y + dy, body.radius)) body.y += dy;
   return body;
 }
 

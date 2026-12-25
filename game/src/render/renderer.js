@@ -2,8 +2,9 @@
 // of the hour, then whichever layer is on top (map, HUD, title, pause, victory, nightfall).
 // The canvas is the fixed logical frame; CSS stretches it to the window.
 import { PALETTE, VIEW } from '../config.js';
+import { T } from '../world/worldgen.js';
 import { drawTerrain } from './terrain.js';
-import { drawBeacon, drawBike, drawBoat, drawCart, drawGull, drawHouse, drawLighthouse, drawNpc, drawPlayer, drawQuarry, drawStarfish, drawWindmill } from './sprites.js';
+import { drawBeacon, drawBike, drawBoat, drawCart, drawGull, drawHouse, drawLighthouse, drawNpc, drawPlayer, drawQuarry, drawSkiff, drawStarfish, drawWindmill } from './sprites.js';
 import { drawHud, drawPause, drawTitle, drawWin, drawNightfall, drawDuskWarning } from './hud.js';
 import { drawMapScreen, drawMinimap } from './minimap.js';
 import { lightTint } from '../systems/time.js';
@@ -45,13 +46,35 @@ export function render(ctx, state, assets) {
   if (lm('quarry')) at(lm('quarry').y + 24, () => drawQuarry(ctx, lm('quarry')));
   const harbor = lm('harbor');
   if (harbor) {
-    at(harbor.y + 20, () => drawBoat(ctx, harbor.x + 90, harbor.y - 40, time));
-    at(harbor.y + 10, () => drawBoat(ctx, harbor.x - 120, harbor.y + 10, time + 3));
+    // Moored boats go on actual water, never parked on the sand.
+    const waterNear = (x, y) => {
+      const tx0 = Math.floor(x / 32);
+      const ty0 = Math.floor(y / 32);
+      for (let r = 0; r < 8; r += 1) {
+        for (let dy = -r; dy <= r; dy += 1) {
+          for (let dx = -r; dx <= r; dx += 1) {
+            if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+            const tx = tx0 + dx;
+            const ty = ty0 + dy;
+            if (tx < 0 || ty < 0 || tx >= world.cols || ty >= world.rows) continue;
+            const code = world.tiles[ty * world.cols + tx];
+            if (code === T.WATER || code === T.SHALLOW) return { x: (tx + 0.5) * 32, y: (ty + 0.5) * 32 };
+          }
+        }
+      }
+      return null;
+    };
+    const b1 = waterNear(harbor.x + 90, harbor.y - 40);
+    const b2 = waterNear(harbor.x - 120, harbor.y + 10);
+    if (b1) at(b1.y + 20, () => drawBoat(ctx, b1.x, b1.y, time));
+    if (b2) at(b2.y + 10, () => drawBoat(ctx, b2.x, b2.y, time + 3));
   }
   at(errand.cart.y, () => drawCart(ctx, errand.cart));
   for (const b of beacons) at(b.y, () => drawBeacon(ctx, b, time));
   for (const npc of npcs) at(npc.y, () => drawNpc(ctx, npc, time));
+  if (player.skiff && !player.boating) at(player.skiff.y, () => drawSkiff(ctx, player.skiff, time));
   if (!player.mounted) at(player.bike.y, () => drawBike(ctx, player.bike, player.bike.angle));
+  if (player.boating && player.skiff) at(player.y - 1, () => drawSkiff(ctx, player.skiff, time));
   at(player.y, () => drawPlayer(ctx, player, time));
 
   actors.sort((a, b) => a.y - b.y);

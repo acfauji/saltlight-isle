@@ -16,9 +16,10 @@ how much light is left.
 - **World**: a 200x150-tile island from seeded noise - coastline, river, roads, trails, plaza,
   forests, meadows, cliffs - with seven named landmarks and five beacons placed beside them.
 - **Movement**: walk, sprint, or mount the bike (E): fast on roads and trails, slower off-road.
+  At the harbor dock, take the oars of the skiff (E) and row where the roads cannot go.
 - **Task**: load oil at the harbor cart, carry one lamp per beacon, light all five.
 - **Fail state**: nightfall with beacons still dark ends the run; the clock is the pressure.
-- **Deterministic**: `?seed=N` fixes the island; `?shot=cover|ride|beacon|map|night` stages a scene
+- **Deterministic**: `?seed=N` fixes the island; `?shot=cover|ride|row|beacon|map|night` stages a scene
   for screenshots.
 
 Zero dependencies: plain ES modules and canvas 2D.

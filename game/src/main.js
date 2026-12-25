@@ -1,11 +1,11 @@
 // Boot and the one loop: input every frame, the island advancing in fixed 1/60 s steps, and the
 // renderer painting what is there. Screens: title, play (with the map overlay), paused, victory
-// and nightfall. ?seed=N fixes the island; ?shot=cover|ride|beacon|map|night stages a scene,
+// and nightfall. ?seed=N fixes the island; ?shot=cover|ride|row|beacon|map|night stages a scene,
 // paints it twice and sets window.__shotReady for a screenshot.
 import { BEST_KEY, STEP } from './config.js';
-import { createWorld } from './world/worldgen.js';
+import { createWorld, isWalkable } from './world/worldgen.js';
 import { createInput } from './input.js';
-import { createPlayer, dismountBike, mountBike, nearestInteractable, updatePlayer } from './entities/player.js';
+import { createPlayer, dismountBike, dismountBoat, mountBike, mountBoat, nearestInteractable, updatePlayer } from './entities/player.js';
 import { updateNpcs } from './entities/npc.js';
 import { createCamera, updateCamera } from './systems/camera.js';
 import { advanceClock, createClock, isNight } from './systems/time.js';
@@ -32,11 +32,28 @@ const { ctx } = createRenderer(canvas);
 const world = createWorld(seed);
 const island = bakeIslandImage(world);
 const minimap = createMinimap(world, island);
-const player = createPlayer(world.start, world.bike);
+const player = createPlayer(world.start, world.bike, world.skiff);
 const camera = createCamera(player.x, player.y);
 const clock = createClock();
 const harbor = world.landmarks.find((l) => l.id === 'harbor');
-const cart = { x: harbor.x + 46, y: harbor.y + 58 };
+// Put the oil cart on the nearest walkable tile, so it never floats on the harbor water.
+function nearestDrySpot(x, y) {
+  const tx0 = Math.floor(x / 32);
+  const ty0 = Math.floor(y / 32);
+  for (let r = 0; r < 14; r += 1) {
+    for (let dy = -r; dy <= r; dy += 1) {
+      for (let dx = -r; dx <= r; dx += 1) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const tx = tx0 + dx;
+        const ty = ty0 + dy;
+        if (tx < 0 || ty < 0 || tx >= world.cols || ty >= world.rows) continue;
+        if (isWalkable(world.tiles[ty * world.cols + tx])) return { x: (tx + 0.5) * 32, y: (ty + 0.5) * 32 };
+      }
+    }
+  }
+  return { x, y };
+}
+const cart = nearestDrySpot(harbor.x + 46, harbor.y + 58);
 const errand = createErrand(world, cart);
 const starfish = createCollectibles(world);
 const audio = createAudio();
@@ -88,6 +105,16 @@ function interact() {
     if (player.mounted) dismountBike(player);
     else mountBike(player);
     audio.mount();
+  } else if (nearest.type === 'boat') {
+    if (player.boating) {
+      const ashore = dismountBoat(player, world);
+      toast(ashore ? 'You step ashore.' : 'Open water: no bank within reach to step onto.');
+      if (ashore) audio.mount();
+    } else {
+      mountBoat(player);
+      toast('You take the oars. The skiff is yours to row.');
+      audio.mount();
+    }
   } else if (nearest.type === 'beacon') {
     const result = lightBeacon(errand, nearest.beacon, clock);
     toast(result.text);
@@ -130,6 +157,12 @@ function step(dt) {
     if (pedalTimer <= 0) {
       audio.pedal();
       pedalTimer = 0.22;
+    }
+  } else if (player.boating && player.moving) {
+    stepTimer -= dt;
+    if (stepTimer <= 0) {
+      audio.row();
+      stepTimer = 0.55;
     }
   } else if (!player.mounted && player.moving) {
     stepTimer -= dt;

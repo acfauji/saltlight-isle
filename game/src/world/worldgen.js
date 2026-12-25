@@ -266,5 +266,25 @@ export function createWorld(seed) {
   const start = { x: (startX + 0.5) * 32, y: (startY + 0.5) * 32 };
   const bike = { x: start.x + 26, y: start.y + 6 };
 
-  return { seed, cols, rows, tiles, height, landmarks, beacons, start, bike, npcs, solids, houses, river };
+  // The harbor's rowboat: a skiff moored on the water beside the dock or a beach.
+  let skiff = null;
+  for (let r = 1; r <= 10 && !skiff; r += 1) {
+    for (let dy = -r; dy <= r && !skiff; dy += 1) {
+      for (let dx = -r; dx <= r && !skiff; dx += 1) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const tx = harbor.tx + dx;
+        const ty = harbor.ty + dy;
+        if (tx < 1 || ty < 1 || tx >= cols - 1 || ty >= rows - 1) continue;
+        const code = tiles[ty * cols + tx];
+        if (code !== T.SHALLOW && code !== T.WATER) continue;
+        const shore = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([ox, oy]) => {
+          const c = tiles[(ty + oy) * cols + tx + ox];
+          return c === T.DOCK || c === T.SAND;
+        });
+        if (shore) skiff = { x: (tx + 0.5) * 32, y: (ty + 0.5) * 32 };
+      }
+    }
+  }
+
+  return { seed, cols, rows, tiles, height, landmarks, beacons, start, bike, skiff, npcs, solids, houses, river };
 }
