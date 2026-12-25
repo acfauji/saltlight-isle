@@ -1,0 +1,93 @@
+// The renderer: one entry, draw(state), which paints the world under the camera, the light tint
+// of the hour, then whichever layer is on top (map, HUD, title, pause, victory, nightfall).
+// The canvas is the fixed logical frame; CSS stretches it to the window.
+import { PALETTE, VIEW } from '../config.js';
+import { drawTerrain } from './terrain.js';
+import { drawBeacon, drawBike, drawBoat, drawCart, drawHouse, drawLighthouse, drawNpc, drawPlayer, drawQuarry, drawWindmill } from './sprites.js';
+import { drawHud, drawPause, drawTitle, drawWin, drawNightfall, drawDuskWarning } from './hud.js';
+import { drawMapScreen, drawMinimap } from './minimap.js';
+import { lightTint } from '../systems/time.js';
+
+export function createRenderer(canvas) {
+  canvas.width = VIEW.width;
+  canvas.height = VIEW.height;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  return { ctx, canvas };
+}
+
+/** Paint the whole frame. `state` carries the world, camera, actors and the screen to show. */
+export function render(ctx, state, assets) {
+  const { world, camera, player, npcs, beacons, errand, clock, toasts, nearest, screen, best, time, mapOpen } = state;
+  const dusk = Math.min(1, Math.max(0, (clock.seconds / 480 - 0.5) * 2));
+
+  ctx.fillStyle = PALETTE.deepWater;
+  ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+
+  ctx.save();
+  const zoom = state.zoom ?? 1;
+  ctx.translate(VIEW.width / 2, VIEW.height / 2);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-camera.x, -camera.y);
+  drawTerrain(ctx, world, camera, time);
+
+  // Collect everything standing on the island, then draw far to near by its feet's y.
+  const actors = [];
+  const at = (y, draw) => actors.push({ y, draw });
+
+  for (const house of world.houses) at((house.ty + 2) * 32, () => drawHouse(ctx, house, dusk));
+  const lm = (id) => world.landmarks.find((l) => l.id === id);
+  if (lm('lighthouse')) at(lm('lighthouse').y + 40, () => drawLighthouse(ctx, lm('lighthouse'), dusk, time));
+  if (lm('windmill')) at(lm('windmill').y + 30, () => drawWindmill(ctx, lm('windmill'), time));
+  if (lm('quarry')) at(lm('quarry').y + 24, () => drawQuarry(ctx, lm('quarry')));
+  const harbor = lm('harbor');
+  if (harbor) {
+    at(harbor.y + 20, () => drawBoat(ctx, harbor.x + 90, harbor.y - 40, time));
+    at(harbor.y + 10, () => drawBoat(ctx, harbor.x - 120, harbor.y + 10, time + 3));
+  }
+  at(errand.cart.y, () => drawCart(ctx, errand.cart));
+  for (const b of beacons) at(b.y, () => drawBeacon(ctx, b, time));
+  for (const npc of npcs) at(npc.y, () => drawNpc(ctx, npc, time));
+  if (!player.mounted) at(player.bike.y, () => drawBike(ctx, player.bike, player.bike.angle));
+  at(player.y, () => drawPlayer(ctx, player, time));
+
+  actors.sort((a, b) => a.y - b.y);
+  for (const actor of actors) actor.draw();
+  ctx.restore();
+
+  // The hour's light, then a soft vignette.
+  const tint = lightTint(clock);
+  ctx.fillStyle = tint.color;
+  ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+  if (dusk > 0) {
+    ctx.fillStyle = `rgba(40, 24, 60, ${0.25 * dusk})`;
+    ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+  }
+  const vignette = ctx.createRadialGradient(VIEW.width / 2, VIEW.height / 2, VIEW.height * 0.45, VIEW.width / 2, VIEW.height / 2, VIEW.height * 0.95);
+  vignette.addColorStop(0, 'rgba(0,0,0,0)');
+  vignette.addColorStop(1, 'rgba(10, 10, 16, 0.35)');
+  ctx.fillStyle = vignette;
+  ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+
+  // Layers on top.
+  if (screen === 'title') {
+    drawTitle(ctx, best);
+  } else if (screen === 'play' || screen === 'map') {
+    if (mapOpen) {
+      drawMapScreen(ctx, assets.minimap, player, beacons, assets.next);
+    } else {
+      drawMinimap(ctx, assets.minimap, player, beacons, assets.next);
+      drawHud(ctx, { errand, clock, toasts, nearest, player });
+      drawDuskWarning(ctx, clock);
+    }
+  } else if (screen === 'paused') {
+    drawHud(ctx, { errand, clock, toasts, nearest, player });
+    drawPause(ctx);
+  } else if (screen === 'won') {
+    drawHud(ctx, { errand, clock, toasts, nearest, player });
+    drawWin(ctx, errand.finishedAt ?? clock.seconds, best);
+  } else if (screen === 'nightfall') {
+    drawHud(ctx, { errand, clock, toasts, nearest, player });
+    drawNightfall(ctx, errand.lit, errand.total);
+  }
+}
