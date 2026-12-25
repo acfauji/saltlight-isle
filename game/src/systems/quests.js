@@ -73,3 +73,19 @@ export function drainMessages(errand) {
   errand.messages = [];
   return taken.map((m) => m.text);
 }
+
+/**
+ * A villager's small errand. `ctx`: { found, lit, visited } - starfish gathered, beacons lit,
+ * landmark ids walked up to. Returns { ok, text }: ok once the ask is satisfied.
+ */
+export function tryVillagerAsk(npc, ctx) {
+  const ask = npc.ask;
+  if (!ask || ask.done) return { ok: false, text: npc.line };
+  let ok = false;
+  if (ask.kind === 'starfish') ok = ctx.found >= 1;
+  else if (ask.kind === 'beacon') ok = ctx.lit >= 1;
+  else if (ask.kind === 'visit') ok = ctx.visited.has(ask.target);
+  if (!ok) return { ok: false, text: ask.text };
+  ask.done = true;
+  return { ok: true, text: ask.rewardText, reward: ask.reward };
+}

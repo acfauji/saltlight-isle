@@ -249,7 +249,7 @@ export function createWorld(seed) {
   ];
   for (let k = 0; k < 5; k += 1) {
     const angle = (k / 5) * Math.PI * 2;
-    npcs.push({
+    const npc = {
       id: `villager-${k}`,
       name: pick(['Mara', 'Osric', 'Pim', 'Hedda', 'Tobin'], random),
       line: gossip[k],
@@ -258,7 +258,12 @@ export function createWorld(seed) {
       home: { x: (village.tx + Math.cos(angle) * 2.2) * 32, y: (village.ty + Math.sin(angle) * 1.8) * 32 },
       phase: random() * Math.PI * 2,
       speed: range(random, 0.25, 0.5),
-    });
+    };
+    // Three of them have a small errand: what they ask for, and what they give for it.
+    if (k === 0) npc.ask = { kind: 'starfish', text: 'Find me one beach starfish and I will trim your lantern.', reward: 'light', rewardText: 'A trimmed lantern: the day lingers.', done: false };
+    if (k === 1) npc.ask = { kind: 'beacon', text: 'Light one beacon and I will give you the lamp I kept back.', reward: 'oil', rewardText: 'Here, the lamp I kept back. Burn it well.', done: false };
+    if (k === 2) npc.ask = { kind: 'visit', target: 'lighthouse', text: 'Walk up to the Long Light and tell me if the keeper is still up there.', reward: 'light', rewardText: 'So he is! Take this oil, the way back is long.', done: false };
+    npcs.push(npc);
   }
 
   // The courier starts on dry land by the harbor (the dock itself is walkable), bike beside her.

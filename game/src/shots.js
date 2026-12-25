@@ -128,7 +128,7 @@ export function stageShot(name, state) {
     player.facing = 'up';
     player.dirY = -1;
     clock.seconds = 408;
-    state.zoom = 1.15;
+    state.zoom = 1.45;
     loadOil(errand);
     lightBeacon(errand, beacon, clock);
     lightBeacon(errand, world.beacons[0], clock);

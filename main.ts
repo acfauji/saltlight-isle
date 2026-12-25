@@ -7,7 +7,9 @@
 // The game: a top-down open-world island courier game. Ride a bicycle (or walk) across a
 // procedurally grown island with a harbor, village, lighthouse, windmill, quarry, orchard and
 // bridge; carry the last whale oil from the harbor cart to five signal beacons and light them
-// before nightfall. M opens the parchment map, the minimap tracks the next beacon.
+// before nightfall. The harbor skiff rows the bays where roads cannot go; beach starfish buy
+// back daylight; villagers hand out small errands. M opens the parchment map, the minimap
+// tracks the next beacon.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:

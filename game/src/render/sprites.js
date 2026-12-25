@@ -232,13 +232,14 @@ export function drawBeacon(ctx, beacon, time) {
     const flicker = 0.8 + Math.sin(time * 9 + x) * 0.12 + Math.sin(time * 23 + y) * 0.06;
     // A warm pool of light on the ground, then a bright gold core in the flame.
     const pool = ctx.createRadialGradient(x, y - 4, 0, x, y - 4, 88);
-    pool.addColorStop(0, `rgba(255, 196, 100, ${0.36 * flicker})`);
+    pool.addColorStop(0, `rgba(255, 196, 100, ${0.46 * flicker})`);
+    pool.addColorStop(0.35, `rgba(255, 170, 80, ${0.2 * flicker})`);
     pool.addColorStop(1, 'rgba(255, 196, 100, 0)');
     ctx.fillStyle = pool;
     ctx.beginPath();
     ctx.ellipse(x, y - 2, 88, 52, 0, 0, Math.PI * 2);
     ctx.fill();
-    glow(ctx, x, y - 24, 120 * flicker, 0.9);
+    glow(ctx, x, y - 24, 96 * flicker, 1);
     // Sparks drifting up out of the burning bowl.
     for (let k = 0; k < 5; k += 1) {
       const t = (time * 0.9 + k * 0.37 + x * 0.01) % 1;
@@ -251,16 +252,17 @@ export function drawBeacon(ctx, beacon, time) {
     }
     ctx.fillStyle = '#ffcf6e';
     ctx.beginPath();
-    ctx.moveTo(x - 7, y - 18);
-    ctx.quadraticCurveTo(x - 9, y - 34, x, y - 40 - flicker * 6);
-    ctx.quadraticCurveTo(x + 9, y - 34, x + 7, y - 18);
+    ctx.moveTo(x - 8, y - 18);
+    ctx.quadraticCurveTo(x - 10, y - 40, x, y - 52 - flicker * 8);
+    ctx.quadraticCurveTo(x + 10, y - 40, x + 8, y - 18);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = 'rgba(255, 240, 180, 0.85)';
+    // A hot white core so the flame reads at a glance, even small.
+    ctx.fillStyle = 'rgba(255, 248, 220, 0.95)';
     ctx.beginPath();
-    ctx.moveTo(x - 3, y - 18);
-    ctx.quadraticCurveTo(x - 4, y - 28, x, y - 32);
-    ctx.quadraticCurveTo(x + 4, y - 28, x + 3, y - 18);
+    ctx.moveTo(x - 3.5, y - 18);
+    ctx.quadraticCurveTo(x - 4.5, y - 29, x, y - 34);
+    ctx.quadraticCurveTo(x + 4.5, y - 29, x + 3.5, y - 18);
     ctx.closePath();
     ctx.fill();
   } else {

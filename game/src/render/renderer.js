@@ -85,8 +85,8 @@ export function render(ctx, state, assets) {
     const flick = 0.75 + Math.sin(time * 11) * 0.15;
     const lx = player.x + 9;
     const ly = player.y - 10;
-    const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, 26);
-    g.addColorStop(0, `rgba(255, 200, 110, ${0.55 * flick})`);
+    const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, 40);
+    g.addColorStop(0, `rgba(255, 200, 110, ${0.65 * flick})`);
     g.addColorStop(1, 'rgba(255, 200, 110, 0)');
     ctx.fillStyle = g;
     ctx.beginPath();

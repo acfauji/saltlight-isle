@@ -9,7 +9,7 @@ import { createPlayer, dismountBike, dismountBoat, mountBike, mountBoat, nearest
 import { updateNpcs } from './entities/npc.js';
 import { createCamera, updateCamera } from './systems/camera.js';
 import { advanceClock, createClock, isNight } from './systems/time.js';
-import { drainMessages, lightBeacon, loadOil, nextBeacon } from './systems/quests.js';
+import { drainMessages, lightBeacon, loadOil, nextBeacon, tryVillagerAsk } from './systems/quests.js';
 import { createErrand } from './systems/quests.js';
 import { createCollectibles, updateCollectibles } from './systems/collectibles.js';
 import { createAudio } from './systems/audio.js';
@@ -69,6 +69,8 @@ const state = {
   npcs: world.npcs,
   starfish,
   found: 0,
+  helped: 0,
+  visited: new Set(),
   toasts: [],
   nearest: null,
   screen: 'title',
@@ -125,8 +127,18 @@ function interact() {
     toast(result.text);
     audio.talk();
   } else if (nearest.type === 'npc') {
-    toast(`${nearest.npc.name}: “${nearest.npc.line}”`);
-    audio.talk();
+    const npc = nearest.npc;
+    const res = tryVillagerAsk(npc, { found: state.found, lit: errand.lit, visited: state.visited });
+    if (res.ok) {
+      state.helped += 1;
+      if (res.reward === 'light') clock.seconds = Math.max(0, clock.seconds - 40);
+      else if (res.reward === 'oil') errand.oil += 1;
+      toast(`${npc.name}: “${res.text}”`);
+      audio.bell();
+    } else {
+      toast(`${npc.name}: “${res.text}”`);
+      audio.talk();
+    }
   }
   for (const text of drainMessages(errand)) announce(text);
 }
@@ -148,6 +160,11 @@ function step(dt) {
     audio.sparkle();
     toast('A starfish! The day lingers a little.');
   });
+
+  // Landmarks the courier has walked up to (villagers ask after them).
+  for (const lm of world.landmarks) {
+    if (!state.visited.has(lm.id) && Math.hypot(player.x - lm.x, player.y - lm.y) < 110) state.visited.add(lm.id);
+  }
 
   for (const t of state.toasts) t.age += dt;
   state.toasts = state.toasts.filter((t) => t.age < 4.5);
