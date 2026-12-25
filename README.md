@@ -1,7 +1,11 @@
 # Saltlight Isle
 
+[![make.fun · best-open-world-game-20261224-0000](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/acfauji/saltlight-isle/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/acfauji/saltlight-isle/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+
 An open-world courier game for the browser: a procedurally grown island, a bicycle, and one
-errand before nightfall.
+errand before nightfall. Entered in the [make.fun "Make the best open world game" bounty](https://make.fun/bounty/best-open-world-game-20261224-0000).
 
 The harbor cart holds the last whale oil on the isle. Shoulder it, ride (or walk) the roads and
 trails past the village of Thistlewick, the Long Light lighthouse, the Mill of the Bees, the Grey
