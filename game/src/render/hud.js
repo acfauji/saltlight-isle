@@ -82,6 +82,13 @@ export function drawHud(ctx, state) {
     ctx.font = `12px ${FONT_UI}`;
     ctx.fillText(`oil: ${errand.oil}`, 168, 96);
   }
+  if (state.found > 0) {
+    ctx.fillStyle = PALETTE.accent;
+    ctx.font = `600 12px ${FONT_UI}`;
+    ctx.textAlign = 'right';
+    ctx.fillText(`★ ${state.found}`, 332, 96);
+    ctx.textAlign = 'left';
+  }
 
   // Day dial, top right.
   panel(ctx, VIEW.width - 118, 20, 98, 92);

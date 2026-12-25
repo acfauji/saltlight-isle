@@ -11,6 +11,7 @@ import { createCamera, updateCamera } from './systems/camera.js';
 import { advanceClock, createClock, isNight } from './systems/time.js';
 import { drainMessages, lightBeacon, loadOil, nextBeacon } from './systems/quests.js';
 import { createErrand } from './systems/quests.js';
+import { createCollectibles, updateCollectibles } from './systems/collectibles.js';
 import { createAudio } from './systems/audio.js';
 import { bakeIslandImage } from './render/terrain.js';
 import { createMinimap } from './render/minimap.js';
@@ -37,6 +38,7 @@ const clock = createClock();
 const harbor = world.landmarks.find((l) => l.id === 'harbor');
 const cart = { x: harbor.x + 46, y: harbor.y + 58 };
 const errand = createErrand(world, cart);
+const starfish = createCollectibles(world);
 const audio = createAudio();
 const input = createInput(window);
 
@@ -48,6 +50,8 @@ const state = {
   errand,
   beacons: world.beacons,
   npcs: world.npcs,
+  starfish,
+  found: 0,
   toasts: [],
   nearest: null,
   screen: 'title',
@@ -101,6 +105,7 @@ function interact() {
 }
 
 let pedalTimer = 0;
+let stepTimer = 0;
 
 /** One fixed simulation step of the running game. */
 function step(dt) {
@@ -111,6 +116,12 @@ function step(dt) {
   updateCamera(camera, player, dt);
   state.nearest = nearestInteractable(player, world, { cart });
 
+  updateCollectibles(starfish, player, clock, () => {
+    state.found += 1;
+    audio.sparkle();
+    toast('A starfish! The day lingers a little.');
+  });
+
   for (const t of state.toasts) t.age += dt;
   state.toasts = state.toasts.filter((t) => t.age < 4.5);
 
@@ -119,6 +130,12 @@ function step(dt) {
     if (pedalTimer <= 0) {
       audio.pedal();
       pedalTimer = 0.22;
+    }
+  } else if (!player.mounted && player.moving) {
+    stepTimer -= dt;
+    if (stepTimer <= 0) {
+      audio.step();
+      stepTimer = 0.34;
     }
   }
 

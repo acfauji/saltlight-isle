@@ -3,7 +3,7 @@
 // The canvas is the fixed logical frame; CSS stretches it to the window.
 import { PALETTE, VIEW } from '../config.js';
 import { drawTerrain } from './terrain.js';
-import { drawBeacon, drawBike, drawBoat, drawCart, drawHouse, drawLighthouse, drawNpc, drawPlayer, drawQuarry, drawWindmill } from './sprites.js';
+import { drawBeacon, drawBike, drawBoat, drawCart, drawGull, drawHouse, drawLighthouse, drawNpc, drawPlayer, drawQuarry, drawStarfish, drawWindmill } from './sprites.js';
 import { drawHud, drawPause, drawTitle, drawWin, drawNightfall, drawDuskWarning } from './hud.js';
 import { drawMapScreen, drawMinimap } from './minimap.js';
 import { lightTint } from '../systems/time.js';
@@ -18,7 +18,7 @@ export function createRenderer(canvas) {
 
 /** Paint the whole frame. `state` carries the world, camera, actors and the screen to show. */
 export function render(ctx, state, assets) {
-  const { world, camera, player, npcs, beacons, errand, clock, toasts, nearest, screen, best, time, mapOpen } = state;
+  const { world, camera, player, npcs, beacons, errand, clock, toasts, nearest, screen, best, time, mapOpen, starfish = [], found = 0 } = state;
   const dusk = Math.min(1, Math.max(0, (clock.seconds / 480 - 0.5) * 2));
 
   ctx.fillStyle = PALETTE.deepWater;
@@ -30,6 +30,9 @@ export function render(ctx, state, assets) {
   ctx.scale(zoom, zoom);
   ctx.translate(-camera.x, -camera.y);
   drawTerrain(ctx, world, camera, time);
+
+  // Finds lying on the sand, under everything that stands.
+  for (const item of starfish) if (!item.taken) drawStarfish(ctx, item, time);
 
   // Collect everything standing on the island, then draw far to near by its feet's y.
   const actors = [];
@@ -53,6 +56,37 @@ export function render(ctx, state, assets) {
 
   actors.sort((a, b) => a.y - b.y);
   for (const actor of actors) actor.draw();
+
+  // The lamp on the courier's back while the oil lasts: a small warm light that rides along.
+  if (errand.oil > 0 && errand.phase !== 'done') {
+    const flick = 0.75 + Math.sin(time * 11) * 0.15;
+    const lx = player.x + 9;
+    const ly = player.y - 10;
+    const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, 26);
+    g.addColorStop(0, `rgba(255, 200, 110, ${0.55 * flick})`);
+    g.addColorStop(1, 'rgba(255, 200, 110, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(lx, ly, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffd27a';
+    ctx.beginPath();
+    ctx.arc(lx, ly, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#c96f4a';
+    ctx.beginPath();
+    ctx.ellipse(lx, ly + 3.2, 2.4, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Gulls wheeling above the isle: pure ambience, drawn over everything in the world.
+  const hub = world.landmarks[Math.floor(world.landmarks.length / 2)];
+  for (let k = 0; k < 4; k += 1) {
+    const ang = time * 0.1 + k * 1.9;
+    const gx = hub.x + Math.cos(ang) * (260 + k * 70);
+    const gy = hub.y - 180 + Math.sin(ang * 1.3) * (40 + k * 12);
+    drawGull(ctx, gx, gy, k * 1.3, time);
+  }
   ctx.restore();
 
   // The hour's light, then a soft vignette.
@@ -77,17 +111,17 @@ export function render(ctx, state, assets) {
       drawMapScreen(ctx, assets.minimap, player, beacons, assets.next);
     } else {
       drawMinimap(ctx, assets.minimap, player, beacons, assets.next);
-      drawHud(ctx, { errand, clock, toasts, nearest, player });
+      drawHud(ctx, { errand, clock, toasts, nearest, player, found });
       drawDuskWarning(ctx, clock);
     }
   } else if (screen === 'paused') {
-    drawHud(ctx, { errand, clock, toasts, nearest, player });
+    drawHud(ctx, { errand, clock, toasts, nearest, player, found });
     drawPause(ctx);
   } else if (screen === 'won') {
-    drawHud(ctx, { errand, clock, toasts, nearest, player });
+    drawHud(ctx, { errand, clock, toasts, nearest, player, found });
     drawWin(ctx, errand.finishedAt ?? clock.seconds, best);
   } else if (screen === 'nightfall') {
-    drawHud(ctx, { errand, clock, toasts, nearest, player });
+    drawHud(ctx, { errand, clock, toasts, nearest, player, found });
     drawNightfall(ctx, errand.lit, errand.total);
   }
 }

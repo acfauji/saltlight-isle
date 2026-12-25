@@ -75,6 +75,15 @@ export function createAudio() {
     pedal() {
       tone(1400 + Math.random() * 400, { length: 0.03, type: 'square', gain: 0.03 });
     },
+    /** A soft footfall on the path. */
+    step() {
+      tone(90 + Math.random() * 30, { length: 0.05, type: 'triangle', gain: 0.02 });
+    },
+    /** A bright little glint for a beach find. */
+    sparkle() {
+      tone(1568, { length: 0.5, gain: 0.07 });
+      tone(2093, { at: 0.06, length: 0.4, gain: 0.045 });
+    },
     mount() {
       tone(520, { length: 0.08, type: 'triangle', gain: 0.08 });
     },

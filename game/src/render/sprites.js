@@ -231,14 +231,24 @@ export function drawBeacon(ctx, beacon, time) {
   if (beacon.lit) {
     const flicker = 0.8 + Math.sin(time * 9 + x) * 0.12 + Math.sin(time * 23 + y) * 0.06;
     // A warm pool of light on the ground, then a bright gold core in the flame.
-    const pool = ctx.createRadialGradient(x, y - 4, 0, x, y - 4, 95);
-    pool.addColorStop(0, `rgba(255, 196, 100, ${0.45 * flicker})`);
+    const pool = ctx.createRadialGradient(x, y - 4, 0, x, y - 4, 88);
+    pool.addColorStop(0, `rgba(255, 196, 100, ${0.36 * flicker})`);
     pool.addColorStop(1, 'rgba(255, 196, 100, 0)');
     ctx.fillStyle = pool;
     ctx.beginPath();
-    ctx.ellipse(x, y - 2, 95, 58, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y - 2, 88, 52, 0, 0, Math.PI * 2);
     ctx.fill();
-    glow(ctx, x, y - 24, 140 * flicker, 0.9);
+    glow(ctx, x, y - 24, 120 * flicker, 0.9);
+    // Sparks drifting up out of the burning bowl.
+    for (let k = 0; k < 5; k += 1) {
+      const t = (time * 0.9 + k * 0.37 + x * 0.01) % 1;
+      const sx = x + Math.sin((time + k * 1.7) * 2.1) * (5 + t * 10);
+      const sy = y - 24 - t * 34;
+      ctx.fillStyle = `rgba(255, 214, 130, ${(1 - t) * 0.6})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 1.4 * (1 - t) + 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.fillStyle = '#ffcf6e';
     ctx.beginPath();
     ctx.moveTo(x - 7, y - 18);
@@ -437,4 +447,52 @@ export function drawBoat(ctx, x, y, time) {
   ctx.beginPath();
   ctx.arc(x, y - 42 + rock, 2.4, 0, Math.PI * 2);
   ctx.fill();
+}
+
+/** A beach starfish: five coral arms, bobbing and turning a little in the sand. */
+export function drawStarfish(ctx, item, time) {
+  const x = item.x;
+  const y = item.y + Math.sin(time * 2 + item.phase) * 1.2;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(Math.sin(time * 0.7 + item.phase) * 0.18);
+  ctx.fillStyle = 'rgba(255, 176, 120, 0.30)';
+  ctx.beginPath();
+  ctx.arc(0, 2, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#e2683f';
+  ctx.strokeStyle = 'rgba(110, 36, 18, 0.55)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let k = 0; k < 5; k += 1) {
+    const a = -Math.PI / 2 + (k * Math.PI * 2) / 5;
+    const b = a - Math.PI / 5;
+    const px = Math.cos(a) * 7;
+    const py = Math.sin(a) * 7 + 1;
+    const qx = Math.cos(b) * 2.8;
+    const qy = Math.sin(b) * 2.8 + 1;
+    if (k === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+    ctx.lineTo(qx, qy);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255, 222, 190, 0.8)';
+  ctx.beginPath();
+  ctx.arc(0, 1, 1.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+/** A gull wheeling over the isle: one slow flapping stroke. */
+export function drawGull(ctx, x, y, phase, time) {
+  const flap = Math.sin(time * 3.2 + phase) * 0.35 + 0.35;
+  ctx.strokeStyle = 'rgba(240, 238, 230, 0.8)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(x - 9, y + flap * 4);
+  ctx.quadraticCurveTo(x - 4, y - 3 - flap * 2, x, y);
+  ctx.quadraticCurveTo(x + 4, y - 3 - flap * 2, x + 9, y + flap * 4);
+  ctx.stroke();
 }

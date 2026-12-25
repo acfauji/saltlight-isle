@@ -224,9 +224,14 @@ export function drawMapScreen(ctx, minimap, player, beacons, next) {
     ctx.fillText(l.name, p.x, ly);
   }
 
-  // Beacons: lit ones golden, unlit dark with their number.
+  // Beacons: lit ones golden, unlit dark with their number, each on a parchment rim so it
+  // reads over a landmark icon.
   beacons.forEach((b, k) => {
     const p = beaconPts[k];
+    ctx.fillStyle = '#e9dcbd';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = b.lit ? '#c98a2b' : '#5a4a32';
     ctx.beginPath();
     ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
@@ -236,7 +241,11 @@ export function drawMapScreen(ctx, minimap, player, beacons, next) {
     ctx.fillText(String(k + 1), p.x, p.y + 3.5);
   });
 
-  // The courier.
+  // The courier, on a parchment halo so the marker stays legible among the icons.
+  ctx.fillStyle = '#e9dcbd';
+  ctx.beginPath();
+  ctx.arc(me.x, me.y, 8, 0, Math.PI * 2);
+  ctx.fill();
   ctx.fillStyle = '#b5533c';
   ctx.beginPath();
   ctx.arc(me.x, me.y, 5, 0, Math.PI * 2);

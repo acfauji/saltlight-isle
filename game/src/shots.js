@@ -9,8 +9,8 @@ import { canStand } from './systems/collision.js';
 function placeNear(state, landmark, dx = 60, dy = 80) {
   state.player.x = landmark.x + dx;
   state.player.y = landmark.y + dy;
-  state.player.bike.x = state.player.x + 22;
-  state.player.bike.y = state.player.y + 8;
+  state.player.bike.x = state.player.x + 32;
+  state.player.bike.y = state.player.y + 12;
   state.camera.x = state.player.x;
   state.camera.y = state.player.y;
 }
@@ -39,8 +39,8 @@ function snapToRoad(state, landmark, dx, dy) {
   }
   player.x = (best[0] + 0.5) * 32;
   player.y = (best[1] + 0.5) * 32;
-  player.bike.x = player.x + 22;
-  player.bike.y = player.y + 8;
+  player.bike.x = player.x + 32;
+  player.bike.y = player.y + 12;
   camera.x = player.x;
   camera.y = player.y;
 }
@@ -60,8 +60,8 @@ function snapToOpen(state, tx, ty) {
         if (!canStand(world, wx, wy, 12)) continue;
         player.x = wx;
         player.y = wy;
-        player.bike.x = wx + 22;
-        player.bike.y = wy + 8;
+        player.bike.x = wx + 32;
+        player.bike.y = wy + 12;
         camera.x = wx;
         camera.y = wy;
         return;
@@ -85,6 +85,14 @@ export function stageShot(name, state) {
   if (name === 'ride') {
     // The plaza fork: both roads in view, the day running low so the route choice reads.
     snapToOpen(state, lm('village').tx + 1, lm('village').ty + 3);
+    // Keep the plaza around the courier clear so the villager silhouettes do not merge with her.
+    for (const npc of state.npcs ?? []) {
+      const d = Math.hypot(npc.x - player.x, npc.y - player.y);
+      if (d < 110) {
+        npc.x += ((npc.x - player.x) / (d || 1)) * (130 - d);
+        npc.y += 24;
+      }
+    }
     mountBike(player);
     player.dirX = 1;
     player.dirY = 0;
@@ -134,7 +142,6 @@ export function stageShot(name, state) {
     state.zoom = 1.25;
     loadOil(errand);
     lightBeacon(errand, world.beacons[0], clock);
-    lightBeacon(errand, world.beacons[3], clock);
   }
   return { screen: state.screen, best: 0 };
 }

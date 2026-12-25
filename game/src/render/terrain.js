@@ -108,7 +108,9 @@ function drawTile(ctx, world, tx, ty, px, py, time) {
       ctx.fill();
     }
   } else if (t === T.FOREST) {
-    ctx.fillStyle = PALETTE.forestDark;
+    // A soft mossy base rather than a hard dark square: a lone forest tile must not read as a
+    // stamp, so the base is translucent and the crowns overhang the tile's edges.
+    ctx.fillStyle = 'rgba(58, 88, 54, 0.5)';
     ctx.fillRect(px, py, TILE, TILE);
     // Crowns of varied size and offset, and now and then a clearing, so the wood does not
     // read as a repeating stamp.
@@ -116,7 +118,7 @@ function drawTile(ctx, world, tx, ty, px, py, time) {
     const count = crowns < 0.18 ? 0 : crowns < 0.7 ? 1 : 2;
     for (let k = 0; k < count; k += 1) {
       const hv = h(tx, ty, 13 + k);
-      const r = 9 + hv * 9;
+      const r = 12 + hv * 9;
       const cx = px + 8 + h(tx, ty, 17 + k) * (TILE - 16);
       const cy = py + 8 + h(tx, ty, 23 + k) * (TILE - 16);
       ctx.fillStyle = 'rgba(24, 40, 24, 0.85)';
